@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>2B FY Splitter · MM Accounting Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <div class="brand"><div class="brand-mark">MM</div><div><b>MM Accounting Suite</b><small>GST &amp; TAX TOOLS</small></div></div>
+      <div class="nav-label">WORKSPACE</div>
+      <div class="nav-item active"><span class="nav-icon">▦</span> FY Bill Finder</div>
+      <div class="rail-note"><span class="lock">◈</span><div><b>Private by design</b><p>Your files are processed in this browser and are not uploaded.</p></div></div>
+      <div class="rail-footer">GST TOOLS <span>•</span> 01</div>
+    </aside>
+    <main>
+      <header class="topbar"><div class="crumb">GST tools <span>/</span> <b>FY Bill Finder</b></div><div class="top-right"><span class="local-dot"></span> Local processing <div class="avatar">MM</div></div></header>
+      <section class="intro"><div><div class="eyebrow">GSTR‑2B REVIEW</div><h1>Find bills outside a financial year</h1><p>Compare two 2B exports and flag invoices whose invoice date falls outside your selected FY.</p></div><div class="badge"><span>✦</span> Reconciliation assistant</div></section>
+      <section class="setup-card">
+        <div class="step-head"><div><span class="step-no">01</span><div><h2>Add your 2B files</h2><p>Upload Excel or CSV exports for the two years you want to review.</p></div></div><div class="format-pill">XLSX <i>·</i> XLS <i>·</i> CSV</div></div>
+        <div class="upload-grid">
+          <label class="dropzone" for="fileA"><input id="fileA" type="file" accept=".xlsx,.xls,.csv"/><span class="upload-icon">↑</span><span class="upload-title" id="nameA">Choose first 2B file</span><span class="upload-sub">Drop a file here or <u>browse</u></span><span class="file-meta" id="metaA">Excel or CSV · up to 25 MB</span></label>
+          <label class="dropzone" for="fileB"><input id="fileB" type="file" accept=".xlsx,.xls,.csv"/><span class="upload-icon">↑</span><span class="upload-title" id="nameB">Choose second 2B file</span><span class="upload-sub">Drop a file here or <u>browse</u></span><span class="file-meta" id="metaB">Excel or CSV · up to 25 MB</span></label>
+        </div>
+        <div class="target-row"><div class="target-label"><span class="target-icon">◎</span><div><b>Target financial year</b><small>Flag bills whose invoice date is outside this period.</small></div></div><div class="fy-select"><span>FY</span><input id="fyStart" inputmode="numeric" maxlength="4" value="2025" aria-label="Financial year start"/><span class="fy-dash">—</span><b id="fyEnd">26</b><span class="chev">⌄</span></div><button class="run-btn" id="runBtn" disabled>Find outside FY <span>→</span></button></div>
+        <div id="error" class="error" hidden></div>
+        <div class="privacy"><span>✓</span> Files stay on your device. Nothing is sent to a server.</div>
+      </section>
+      <section class="results" id="results" hidden>
+        <div class="result-heading"><div><div class="eyebrow">REVIEW RESULTS</div><h2>Invoices outside FY <span id="targetLabel"></span></h2><p>Based on invoice date in the uploaded 2B files.</p></div><button class="export-btn" id="exportBtn">↓ &nbsp;Export CSV</button></div>
+        <div class="stats"><div class="stat"><small>Outside target FY</small><strong id="countOutside">0</strong><span>invoices flagged</span></div><div class="stat"><small>Reviewed from 2B files</small><strong id="countTotal">0</strong><span>invoice rows</span></div><div class="stat"><small>Target FY</small><strong id="statFY">2025–26</strong><span>invoice date range</span></div></div>
+        <div class="table-card"><div class="table-toolbar"><div class="tabs"><button class="tab active" data-source="all">All flagged <span id="tabCount">0</span></button><button class="tab" data-source="A">First file</button><button class="tab" data-source="B">Second file</button></div><label class="search">⌕ <input id="search" placeholder="Search invoice, supplier…" /></label></div>
+          <div class="table-wrap"><table><thead><tr><th>SUPPLIER</th><th>GSTIN</th><th>INVOICE NO.</th><th>INVOICE DATE</th><th>INVOICE VALUE</th><th>SOURCE FILE</th><th>DATE FY</th></tr></thead><tbody id="tbody"></tbody></table><div class="empty" id="empty" hidden>No invoices match this search.</div></div>
+          <div class="table-foot"><span id="showing">Showing 0 invoices</span><span>Review flagged rows before taking action.</span></div></div>
+        <div class="notice"><span>i</span><div><b>Check the source records</b><p>This tool flags rows using invoice date only. GSTR‑2B availability period and the accounting period in your books may differ.</p></div></div>
+      </section>
+      <footer>MM Accounting Suite <span>•</span> 2B FY Splitter <span class="version">BROWSER-BASED · V1.0</span></footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
