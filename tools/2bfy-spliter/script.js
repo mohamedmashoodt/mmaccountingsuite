@@ -10,6 +10,7 @@ const aliases={
   gstin:['gstin of supplier','supplier gstin','gstin','gstin/uin','gstin of vendor'],
   taxable:['taxable value'], igst:['integrated tax','igst'], cgst:['central tax','cgst'],
   sgst:['state/ut tax','state tax','sgst','utgst'], cess:['cess'],
+  type:['invoice type','note type','document type','isd document type'],
   value:['invoice value','total invoice value','gross invoice value','invoice amount','total value','gross amount','note value','document value']
 };
 function clean(v){return String(v??'').replace(/\s+/g,' ').trim()}
@@ -73,7 +74,7 @@ function parseSheet(file, {sheet, matrix}) {
     const taxes = Object.fromEntries(Object.keys(taxFields).map(field => [field, row[columns[field]] ?? '']));
     list.push({file: file.name, sheet, date, invoice: invoice || '\u2014',
       supplier: clean(row[columns.supplier]) || '\u2014', gstin: clean(row[columns.gstin]) || '\u2014',
-      value: row[columns.value] ?? '', ...taxes});
+      value: row[columns.value] ?? '', type: clean(row[columns.type]), ...taxes});
   }
   return {list, skipped};
 }
@@ -165,13 +166,41 @@ $('#runBtn').addEventListener('click', () => {
   $('#taxSummary').hidden = !rows.length;
   $('#results').hidden = false;
   render();
-  $('#results').scrollIntoView({behavior: 'smooth', block: 'start'});
+  $('#billList').scrollIntoView({behavior: 'smooth', block: 'start'});
 });
 function fmtDate(d){return new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(d)}
 function moneyNumber(value) { return clean(value) ? Number(clean(value).replace(/[\s,\u20b9]/g, '')) : NaN; }
 function fmtValue(v){if(v===''||v===null)return '—';const n=Number(String(v).replace(/[₹,\s]/g,''));return Number.isFinite(n)?'₹ '+new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n):clean(v)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function shortName(s){return s.length>24?s.slice(0,21)+'…':s}
-function render(){const q=$('#search').value.toLowerCase().trim(),shown=rows.filter(r=>[r.supplier,r.gstin,r.invoice,r.file,r.sheet].join(' ').toLowerCase().includes(q));$('#tbody').innerHTML=shown.map(r=>`<tr><td>${esc(r.supplier)}</td><td class="gst">${esc(r.gstin)}</td><td>${esc(r.invoice)}</td><td>${fmtDate(r.date)}</td><td>${esc(fmtValue(r.value))}</td>${Object.keys(taxFields).map(field => `<td class="amount">${esc(fmtValue(r[field]))}</td>`).join('')}<td>${esc(r.sheet)}</td><td><span class="source-pill">${esc(shortName(r.file))}</span></td><td><span class="fy-pill">FY ${r.fy}–${String(r.fy+1).slice(-2)}</span></td></tr>`).join('');$('#empty').hidden=shown.length>0;$('#showing').textContent=`Showing ${shown.length.toLocaleString()} of ${rows.length.toLocaleString()} matching document rows`}
+function render() {
+  const query = $('#search').value.toLowerCase().trim();
+  const shown = rows.filter(row => [row.invoice, row.supplier, row.gstin, row.type, row.file, row.sheet]
+    .join(' ').toLowerCase().includes(query));
+  $('#tbody').innerHTML = shown.map(row => {
+    const taxes = Object.entries(taxFields).map(([field, label]) =>
+      `<div><dt>${label}</dt><dd>${esc(fmtValue(row[field]))}</dd></div>`).join('');
+    return `<tr>
+      <td>
+        <strong class="bill-number">${esc(row.invoice)}</strong>
+        <span class="bill-secondary">${fmtDate(row.date)}</span>
+        <span class="bill-secondary">${esc(row.type || row.sheet)}</span>
+        <details class="bill-detail">
+          <summary aria-label="Details for ${esc(row.invoice)}">Details</summary>
+          <dl>
+            ${taxes}
+            <div><dt>Document FY</dt><dd>${row.fy}–${String(row.fy + 1).slice(-2)}</dd></div>
+            <div><dt>Source sheet</dt><dd>${esc(row.sheet)}</dd></div>
+            <div><dt>Source file</dt><dd>${esc(row.file)}</dd></div>
+          </dl>
+        </details>
+      </td>
+      <td><strong>${esc(row.supplier)}</strong><span class="gst bill-secondary">${esc(row.gstin)}</span></td>
+      <td class="amount"><strong>${esc(fmtValue(row.value))}</strong></td>
+    </tr>`;
+  }).join('');
+  $('#empty').hidden = shown.length > 0;
+  $('#empty').textContent = query ? 'No bills or notes match your search.' : 'No bills or notes match the selected financial year.';
+  $('#showing').textContent = `Showing ${shown.length.toLocaleString()} of ${rows.length.toLocaleString()} matching document rows`;
+}
 $('#search').addEventListener('input',render);
-$('#exportBtn').addEventListener('click',()=>{const head=['Supplier','Supplier GSTIN','Document Number','Document Date','Document Value',...Object.values(taxFields),'Source File','Source Sheet','Document FY'];const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=[head,...rows.map(r=>[r.supplier,r.gstin,r.invoice,fmtDate(r.date),r.value,...Object.keys(taxFields).map(field => r[field]),r.file,r.sheet,`FY ${r.fy}-${String(r.fy+1).slice(-2)}`])].map(r=>r.map(quote).join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=$('#results').dataset.export;a.click();URL.revokeObjectURL(a.href)});
+$('#exportBtn').addEventListener('click',()=>{const head=['Supplier','Supplier GSTIN','Document Number','Document Date','Document Value',...Object.values(taxFields),'Source File','Source Sheet','Document FY','Document Type'];const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=[head,...rows.map(r=>[r.supplier,r.gstin,r.invoice,fmtDate(r.date),r.value,...Object.keys(taxFields).map(field => r[field]),r.file,r.sheet,`FY ${r.fy}-${String(r.fy+1).slice(-2)}`,r.type])].map(r=>r.map(quote).join(',')).join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=$('#results').dataset.export;a.click();URL.revokeObjectURL(a.href)});

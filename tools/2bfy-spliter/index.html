@@ -73,29 +73,29 @@
         <div class="stat"><span>Document rows reviewed</span><strong id="countTotal">0</strong></div>
         <div class="stat"><span>Target FY</span><strong id="statFY">2025–26</strong></div>
       </div>
-      <div class="table-card tax-summary" id="taxSummary">
-        <div class="table-toolbar"><strong id="tax-title">Reported amounts by sheet</strong></div>
-        <div class="table-wrap" role="region" aria-labelledby="tax-title" tabindex="0">
-          <table>
-            <thead><tr><th scope="col">Sheet</th><th scope="col" class="amount">Taxable value</th><th scope="col" class="amount">IGST</th><th scope="col" class="amount">CGST</th><th scope="col" class="amount">SGST/UTGST</th><th scope="col" class="amount">Cess</th></tr></thead>
-            <tbody id="taxTotals"></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="table-card">
+      <div class="table-card bill-list" id="billList">
         <div class="table-toolbar">
-          <div class="table-title" id="invoice-table-title">Matching documents <span id="tabCount">0</span></div>
-          <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search matching documents" placeholder="Search invoice, supplier…"></label>
+          <div class="table-title" id="invoice-table-title">Bill and note details <span id="tabCount">0</span></div>
+          <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search matching documents" placeholder="Bill no., supplier or GSTIN"></label>
         </div>
         <div class="table-wrap" role="region" aria-labelledby="invoice-table-title" tabindex="0">
           <table>
-            <thead><tr><th scope="col">Supplier</th><th scope="col">GSTIN</th><th scope="col">Document no.</th><th scope="col">Document date</th><th scope="col">Document value</th><th scope="col" class="amount">Taxable value</th><th scope="col" class="amount">IGST</th><th scope="col" class="amount">CGST</th><th scope="col" class="amount">SGST/UTGST</th><th scope="col" class="amount">Cess</th><th scope="col">Source sheet</th><th scope="col">Source file</th><th scope="col">Date FY</th></tr></thead>
+            <thead><tr><th scope="col">Bill or note</th><th scope="col">Supplier</th><th scope="col" class="amount">Document value</th></tr></thead>
             <tbody id="tbody"></tbody>
           </table>
           <div class="empty" id="empty" hidden>No documents to show.</div>
         </div>
         <div class="table-foot" id="showing" aria-live="polite">Showing 0 invoices</div>
       </div>
+      <details class="table-card tax-summary" id="taxSummary">
+        <summary id="tax-title">Reported amounts by sheet</summary>
+        <div class="table-wrap" role="region" aria-labelledby="tax-title" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Sheet</th><th scope="col" class="amount">Taxable value</th><th scope="col" class="amount">IGST</th><th scope="col" class="amount">CGST</th><th scope="col" class="amount">SGST/UTGST</th><th scope="col" class="amount">Cess</th></tr></thead>
+            <tbody id="taxTotals"></tbody>
+          </table>
+        </div>
+      </details>
       <div class="notice"><strong>Check the source records</strong><p>Amounts are shown as reported on each sheet, before netting notes, amendments, reversals or rejected entries.</p></div>
     </section>
   </main>

@@ -206,3 +206,27 @@ td:nth-child(4), td:nth-child(5) { white-space: nowrap; font-variant-numeric: ta
 @media (max-width: 560px) {
   .tool-grid { grid-template-columns: 1fr; }
 }
+
+.bill-list { scroll-margin-top: 16px; }
+.bill-list .table-wrap { max-height: 65vh; }
+.bill-list table { min-width: 0; table-layout: fixed; }
+.bill-list th { position: sticky; top: 0; z-index: 1; }
+.bill-list th:first-child { width: 36%; }
+.bill-list th:last-child { width: 24%; white-space: normal; }
+.bill-list td { vertical-align: top; overflow-wrap: anywhere; }
+.bill-list .amount { white-space: normal; }
+.bill-number { font-size: 16px; }
+.bill-secondary { display: block; margin-top: 3px; color: var(--muted); }
+.bill-detail { margin-top: 4px; }
+.bill-detail summary, .tax-summary summary { color: var(--green); font-weight: 700; cursor: pointer; }
+.bill-detail dl { margin: 6px 0 0; display: grid; gap: 5px; }
+.bill-detail dt { color: var(--muted); font-size: 12px; }
+.bill-detail dd { margin: 0; }
+.tax-summary { margin-top: 16px; }
+.tax-summary summary { padding: 14px 16px; }
+
+@media (max-width: 480px) {
+  .bill-list th, .bill-list td { padding: 9px 6px; }
+  .bill-list table { font-size: 12px; }
+  .bill-number { font-size: 14px; }
+}
