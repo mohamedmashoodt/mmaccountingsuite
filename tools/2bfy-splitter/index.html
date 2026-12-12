@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2B FY Splitter · MM Accounting Suite</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-bar">
+      <a class="brand" href="../../index.html"><span class="brand-mark">MM</span> MM Accounting Suite</a>
+      <nav aria-label="Accounting tools">
+        <a href="./index.html" aria-current="page">2B FY Splitter</a>
+        <a href="https://mohamedmashoodt.github.io/tally-xml-cleaner/" target="_blank" rel="noopener noreferrer">Tally XML Cleaner ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow">GSTR-2B review</p>
+        <h1>2B FY Splitter</h1>
+        <p>Find bills and notes dated outside your financial year across all 12 monthly statements.</p>
+      </div>
+      <div class="intro-note"><span class="local-dot"></span> Files stay on this device</div>
+    </section>
+    <section class="setup-card" aria-label="Statements and financial year">
+      <div class="setup-heading">
+        <h2>Monthly statements</h2>
+        <p>Add files together or in batches for one GSTIN. You can review part of a year.</p>
+      </div>
+      <label class="dropzone" for="fileA">
+        <input id="fileA" type="file" accept=".xlsx,.xls,.csv" multiple aria-label="Choose 2B files" aria-describedby="metaA">
+        <span class="upload-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span>
+        <span class="upload-title" id="nameA">Choose 2B files</span>
+        <span class="upload-sub">or drag and drop here</span>
+        <span class="file-meta" id="metaA" role="status">XLSX, XLS or CSV · 25 MB per file</span>
+      </label>
+      <div id="error" class="error" role="alert" hidden></div>
+      <div id="batch" hidden>
+        <div class="file-head"><strong id="fileCount"></strong><button type="button" id="clear">Clear all</button></div>
+        <ul id="fileList" aria-label="Loaded files"></ul>
+        <p id="coverage" role="status"></p>
+        <details id="log" hidden><summary id="logTitle"></summary><ul id="messages"></ul></details>
+      </div>
+      <div class="target-row">
+        <label>Financial year<select id="fyStart"></select></label>
+        <label>Document date<select id="fyMode"><option value="outside">Outside selected FY</option><option value="inside">Within selected FY</option></select></label>
+        <label>Source worksheet<select id="sheetScope"><option value="">All detail sheets</option></select></label>
+        <button class="run-btn" id="runBtn" disabled>Find documents →</button>
+      </div>
+      <p id="fyHelp" class="hint"></p>
+    </section>
+    <section class="results" id="results" aria-labelledby="results-title" hidden>
+      <div class="result-heading">
+        <div><h2 id="results-title"></h2><p id="scopeLabel"></p></div>
+        <button class="export-btn" id="exportBtn">↓ Export XLSX</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Documents shown</span><strong id="countOutside">0</strong></div>
+        <div class="stat"><span>At risk · time limit</span><strong id="riskCount">0</strong></div>
+        <div class="stat"><span>ITC marked unavailable</span><strong id="unavailable">0</strong></div>
+        <div class="stat"><span>Reverse charge</span><strong id="reverseCount">0</strong></div>
+      </div>
+      <div class="table-card bill-list">
+        <div class="table-toolbar">
+          <label class="search"><input id="search" type="search" aria-label="Search documents" placeholder="Bill no., supplier or GSTIN"></label>
+          <select id="itcFilter" aria-label="ITC and document filters">
+            <option value="">All documents</option><option value="no">ITC unavailable</option>
+            <option value="rcm">Reverse charge</option><option value="amended">Amendments</option>
+            <option value="credit">Credit notes</option><option value="debit">Debit notes</option>
+            <option value="unknown">Unknown 2B month</option>
+          </select>
+          <label><input type="checkbox" id="riskOnly"> At risk only</label>
+          <label><input type="checkbox" id="net" checked> Net of credit notes</label>
+        </div>
+        <div class="table-wrap" role="region" aria-label="Bill and note details" tabindex="0">
+          <table>
+            <thead><tr><th>Bill or note</th><th>Supplier</th><th>2B month / sheet</th><th>ITC time limit</th><th>ITC / RCM</th><th class="amount">Document value</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div class="empty" id="empty" hidden>No documents to show.</div>
+        </div>
+        <div class="table-foot"><span id="showing" aria-live="polite"></span><button id="more" hidden>Show more</button></div>
+      </div>
+      <p class="hint" id="basis"></p>
+      <details class="table-card tax-summary" id="taxSummary">
+        <summary>Reported amounts by sheet</summary>
+        <div class="table-wrap" id="sheetTotals"></div>
+      </details>
+      <details class="table-card tax-summary" id="supplierSummary">
+        <summary>Totals by supplier GSTIN</summary>
+        <div class="table-wrap" id="supplierTotals"></div>
+      </details>
+      <aside class="notice">
+        <strong>How to read the ITC flag</strong>
+        <p>For invoices and debit notes, “At risk” starts with the November 2B period of the cutoff year. The statement month is a screening signal. Verify when credit was actually taken and whether the annual return was filed earlier.</p>
+        <p>Section 16(4) generally uses 30 November after the document FY or the earlier annual return filing. For FY 2017–18 to 2020–21, check returns filed by 30 November 2021 under §16(5). Review registration revocation relief under §16(6) separately. Credit notes require a separate §34 review. Check imports and ISD documents manually.</p>
+        <a href="https://cbic-gst.gov.in/pdf/circular-237-31-2024-GST.pdf" target="_blank" rel="noopener noreferrer">CBIC Circular 237/31/2024 ↗</a>
+      </aside>
+    </section>
+  </main>
+  <script src="xlsx.full.min.js"></script>
+  <script src="parser.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
