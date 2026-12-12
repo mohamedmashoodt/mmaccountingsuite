@@ -4,7 +4,7 @@ Upload monthly GSTR-2B Excel (.xlsx or .xls) or CSV exports in a batch. Choose w
 
 ## Run locally
 
-Open the repository root index.html in a modern browser. Excel reading loads SheetJS from jsDelivr and needs internet access. Uploaded file contents are processed in the browser.
+Open the index.html in this tool folder in a modern browser. Excel reading loads SheetJS from jsDelivr and needs internet access. Uploaded file contents are processed in the browser.
 
 ## How the report works
 

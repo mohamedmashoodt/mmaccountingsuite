@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FY Bill Finder · MM Accounting Suite</title>
+  <title>MM Accounting Suite</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -13,93 +13,27 @@
   <header class="site-header">
     <div class="site-bar">
       <div class="brand"><span class="brand-mark" aria-hidden="true">MM</span> MM Accounting Suite</div>
-      <nav aria-label="Accounting tools">
-        <a href="./" aria-current="page">FY Bill Finder</a>
-        <a href="https://mohamedmashoodt.github.io/tally-xml-cleaner/" target="_blank" rel="noopener noreferrer">Tally XML Cleaner <span aria-hidden="true">↗</span></a>
-      </nav>
     </div>
   </header>
-
   <main>
-    <section class="intro" aria-labelledby="page-title">
+    <section class="intro home-intro" aria-labelledby="home-title">
       <div class="intro-copy">
-        <p class="eyebrow">GSTR-2B reconciliation</p>
-        <h1 id="page-title">Find bills by financial year</h1>
-        <p>Review monthly GSTR-2B statements and find documents dated within or outside the financial year you choose.</p>
+        <h1 id="home-title">Accounting tools</h1>
+        <p>Choose a tool for GST reconciliation or Tally data cleanup.</p>
       </div>
-      <div class="intro-note"><span class="local-dot" aria-hidden="true"></span> Your files stay on this device</div>
     </section>
-
-    <section class="setup-card" aria-labelledby="setup-title">
-      <div class="setup-heading">
-        <h2 id="setup-title">Add monthly GSTR-2B files</h2>
-        <p>Select the monthly statements for the reporting period you want to review.</p>
-      </div>
-      <label class="dropzone" for="fileA">
-        <input id="fileA" type="file" accept=".xlsx,.xls,.csv" multiple aria-label="Choose 2B files" aria-describedby="upload-help metaA">
-        <span class="upload-icon" aria-hidden="true">↑</span>
-        <span class="upload-title" id="nameA" aria-live="polite">Choose 2B files</span>
-        <span class="upload-sub" id="upload-help">or drag and drop them here</span>
-        <span class="file-meta" id="metaA">XLSX, XLS or CSV · Up to 25 MB per file</span>
-      </label>
-      <div class="target-row">
-        <div class="target-label">
-          <label for="fyStart">Financial year to check</label>
-          <p id="fy-help">Enter the year the FY starts in April.</p>
-        </div>
-        <div class="fy-select">
-          <span aria-hidden="true">FY</span>
-          <input id="fyStart" inputmode="numeric" maxlength="4" value="2025" aria-label="Financial year start" aria-describedby="fy-help">
-          <span aria-hidden="true">–</span>
-          <b id="fyEnd">26</b>
-        </div>
-        <select id="fyMode" aria-label="Document date filter"><option value="outside">Outside selected FY</option><option value="inside">Within selected FY</option></select>
-        <select id="sheetScope" aria-label="Source worksheet"><option value="">All detail sheets</option></select>
-        <button class="run-btn" id="runBtn" type="button" disabled>Find documents <span aria-hidden="true">→</span></button>
-      </div>
-      <div id="error" class="error" role="alert" hidden></div>
-    </section>
-
-    <section class="results" id="results" aria-labelledby="results-title" hidden>
-      <div class="result-heading">
-        <div>
-          <h2 id="results-title">Documents <span id="resultMode">outside</span> FY <span id="targetLabel"></span></h2>
-          <p id="scopeLabel"></p>
-        </div>
-        <button class="export-btn" id="exportBtn" type="button"><span aria-hidden="true">↓</span> Export CSV</button>
-      </div>
-      <div class="stats">
-        <div class="stat"><span>Matching document rows</span><strong id="countOutside">0</strong></div>
-        <div class="stat"><span>Document rows reviewed</span><strong id="countTotal">0</strong></div>
-        <div class="stat"><span>Target FY</span><strong id="statFY">2025–26</strong></div>
-      </div>
-      <div class="table-card tax-summary" id="taxSummary">
-        <div class="table-toolbar"><strong id="tax-title">Reported amounts by sheet</strong></div>
-        <div class="table-wrap" role="region" aria-labelledby="tax-title" tabindex="0">
-          <table>
-            <thead><tr><th scope="col">Sheet</th><th scope="col" class="amount">Taxable value</th><th scope="col" class="amount">IGST</th><th scope="col" class="amount">CGST</th><th scope="col" class="amount">SGST/UTGST</th><th scope="col" class="amount">Cess</th></tr></thead>
-            <tbody id="taxTotals"></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="table-card">
-        <div class="table-toolbar">
-          <div class="table-title" id="invoice-table-title">Matching documents <span id="tabCount">0</span></div>
-          <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search matching documents" placeholder="Search invoice, supplier…"></label>
-        </div>
-        <div class="table-wrap" role="region" aria-labelledby="invoice-table-title" tabindex="0">
-          <table>
-            <thead><tr><th scope="col">Supplier</th><th scope="col">GSTIN</th><th scope="col">Document no.</th><th scope="col">Document date</th><th scope="col">Document value</th><th scope="col" class="amount">Taxable value</th><th scope="col" class="amount">IGST</th><th scope="col" class="amount">CGST</th><th scope="col" class="amount">SGST/UTGST</th><th scope="col" class="amount">Cess</th><th scope="col">Source sheet</th><th scope="col">Source file</th><th scope="col">Date FY</th></tr></thead>
-            <tbody id="tbody"></tbody>
-          </table>
-          <div class="empty" id="empty" hidden>No documents to show.</div>
-        </div>
-        <div class="table-foot" id="showing" aria-live="polite">Showing 0 invoices</div>
-      </div>
-      <div class="notice"><strong>Check the source records</strong><p>Amounts are shown as reported on each sheet, before netting notes, amendments, reversals or rejected entries.</p></div>
-    </section>
+    <nav class="tool-grid" aria-label="Accounting tools">
+      <a class="tool-card" href="tools/2bfy-spliter/">
+        <h2>FY Bill Finder</h2>
+        <p>Review monthly GSTR-2B files and find documents within or outside a selected financial year.</p>
+        <span class="tool-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="tool-card" href="https://mohamedmashoodt.github.io/tally-xml-cleaner/">
+        <h2>Tally XML Cleaner</h2>
+        <p>Clean up your Tally XML files.</p>
+        <span class="tool-arrow" aria-hidden="true">↗</span>
+      </a>
+    </nav>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="tools/2bfy-spliter/script.js"></script>
 </body>
 </html>

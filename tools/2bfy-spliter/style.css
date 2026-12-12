@@ -183,3 +183,26 @@ td:nth-child(4), td:nth-child(5) { white-space: nowrap; font-variant-numeric: ta
   .target-row { flex-wrap: wrap; }
   .target-label { flex: 1 0 100%; }
 }
+
+.brand-link { color: inherit; text-decoration: none; width: fit-content; }
+.home-intro { grid-template-columns: 1fr; }
+.home-intro h1 { margin-top: 0; }
+.tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; align-items: stretch; }
+.tool-grid .tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 8px 24px #143c3208;
+}
+.tool-grid .tool-card:hover { border-color: var(--green); background: var(--mint); }
+.tool-card h2 { font-size: 22px; }
+.tool-card p { color: var(--muted); font-weight: 400; font-size: 15px; }
+.tool-arrow { margin-top: auto; align-self: flex-end; color: var(--green); font-size: 22px; }
+@media (max-width: 560px) {
+  .tool-grid { grid-template-columns: 1fr; }
+}
