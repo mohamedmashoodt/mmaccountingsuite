@@ -1,8 +1,9 @@
 # MM Accounting Suite
 
-MM Accounting Suite is planned as a collection of focused tools for GST, income tax, audit, and related accounting workflows.
+[Open the suite](https://mohamedmashoodt.github.io/mmaccountingsuite/)
 
-## Tools
+- [2B FY Splitter](tools/2bfy-splitter/) reviews monthly GSTR-2B statements for one financial year. Append files, review exceptions, and export documents and supplier totals to Excel.
+- [Tally XML Cleaner](https://mohamedmashoodt.github.io/tally-xml-cleaner/) cleans Tally XML files.
 
-- [Tally XML Cleaner](https://mohamedmashoodt.github.io/tally-xml-cleaner/) — existing online utility.
-- [2B FY Splitter](tools/2bfy-spliter/) — accepts a full year's monthly GSTR-2B Excel or CSV files in one batch and flags invoice dates outside the selected FY. Open `tools/2bfy-spliter/index.html` to run it locally; see its README for details.
+For local use, download the repository and open index.html in a modern browser. Keep the folders together. The splitter includes SheetJS and runs on your device.
+
