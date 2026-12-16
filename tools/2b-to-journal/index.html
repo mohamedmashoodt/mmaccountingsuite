@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Convert GSTR-2B bank charge invoices to the Other Transactions double-entry Excel template for Tally.">
+  <title>2B to Tally Journal | MM Accounting Suite</title>
+  <link rel="stylesheet" href="../2bfy-splitter/style.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="../2bfy-splitter/xlsx.full.min.js"></script>
+  <script defer src="../2bfy-splitter/parser.js"></script>
+  <script defer src="journal.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-bar">
+      <a class="brand" href="../../index.html"><span class="brand-mark">MM</span> MM Accounting Suite</a>
+      <nav aria-label="Tools"><a href="../../index.html">All tools</a><a href="../2bfy-splitter/index.html">2B FY Splitter</a></nav>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow">Tally &nbsp; / &nbsp; Other Transactions</p>
+        <h1>2B to Tally Journal</h1>
+        <p>Turn bank charge invoices into double-entry vouchers. Check your Tally ledgers, then download the Excel file.</p>
+      </div>
+      <div class="intro-note"><span class="local-dot"></span> Files stay on this device</div>
+    </section>
+    <section class="setup-card">
+      <div class="file-head"><h2>2B invoices</h2><button id="clear" hidden>Clear files</button></div>
+      <label class="dropzone" id="drop">
+        <input type="file" id="files" accept=".xlsx,.xls,.csv" multiple>
+        <span class="upload-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>
+        </span>
+        <span id="pick" class="upload-title">Choose files or drop them here</span>
+        <span class="upload-sub">Excel or CSV with regular 2B invoice rows. The Double Entry template is built in.</span>
+      </label>
+      <p role="status" id="status" class="hint"></p>
+      <ul id="fileList"></ul>
+      <div id="failed" class="error" role="alert" hidden></div>
+      <details id="exceptions" class="notice" hidden><summary id="issueTitle"></summary><ul id="messages"></ul></details>
+    </section>
+    <div id="workspace" hidden>
+      <div class="work-grid">
+        <section class="setup-card" id="settings">
+          <h2>Ledger mapping</h2>
+          <p class="hint">Select the GSTINs to export. Use the exact ledger names in your Tally company.</p>
+          <div id="suppliers"></div>
+          <details id="options" open>
+            <summary>Voucher and tax ledgers</summary>
+            <div class="fields">
+              <label>Voucher type<input id="type" type="text"></label>
+              <label>Narration<input id="narration" type="text"></label>
+              <label>CGST debit<input id="cgst" type="text"></label>
+              <label>SGST debit<input id="sgst" type="text"></label>
+              <label>IGST debit<input id="igst" type="text"></label>
+              <label>Cess debit<input id="cess" type="text"></label>
+            </div>
+          </details>
+          <p class="hint">Amounts come from 2B. Check that the tax rates in the ledger names match the selected invoices.</p>
+        </section>
+        <section class="setup-card preview">
+          <div class="file-head"><h2>Voucher preview</h2><span class="tag" id="position"></span></div>
+          <div class="browse"><button id="prev" aria-label="Previous voucher">&#8592;</button>
+            <select id="voucher" aria-label="Select invoice"></select>
+            <button id="next" aria-label="Next voucher">&#8594;</button>
+          </div>
+          <div id="paper"></div>
+          <div class="totals">
+            <span>Vouchers<strong id="count"></strong></span><span>Total debit<strong id="debit"></strong></span><span>Total credit<strong id="credit"></strong></span>
+          </div>
+          <p id="alerts" class="notice" role="status" hidden></p>
+          <label id="approval" hidden><input id="agree" type="checkbox"> Export only the included vouchers and leave out the listed exceptions.</label>
+          <button class="run-btn" id="download" disabled>Download Excel</button>
+          <p class="hint" id="note"></p>
+        </section>
+      </div>
+    </div>
+    <details class="table-card guide">
+      <summary>How the entries are mapped</summary>
+      <p>Each invoice creates one voucher. Every line repeats the invoice number, invoice date, narration and voucher type. The template has no separate Reference No column.</p>
+      <p>Taxable value and non-zero taxes go to the debit ledgers. The invoice value goes to the credit ledger. A difference of even one paisa holds the invoice for review.</p>
+      <p>Use regular B2B invoices with the same tax ledger settings. Run separate batches for different rates. Check any notes, amendments, reverse charges and ineligible ITC separately.</p>
+      <p>The Excel file contains one sheet named Vouchers. No entries are posted directly to Tally.</p>
+    </details>
+  </main>
+</body>
+</html>
