@@ -10,6 +10,8 @@ const money = new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFrac
 const amount = value => money.format(value / 100)
 const rupees = value => '₹'+amount(value)
 const mappings = new Map(), files = [], settings = {...Journal.defaults}
+const voucherEdits = new Map()
+const editKey = bill => JSON.stringify([bill.gstin,bill.invoice,bill.date])
 let data = Journal.prepare([]), result, index = 0, busy = false
 const fieldNames = ['type','narration','cgst','sgst','igst','cess']
 for (const name of fieldNames) {
@@ -81,7 +83,14 @@ function renderFiles() {
     for (const w of file.warnings) warnings.push(file.name+' — '+w)
     if (file.ignored.length) li.firstChild.append(node('small','Sheets omitted: '+file.ignored.join(', ')))
   }
+  // Reattach edits to their source invoices when files are added or removed.
+  const previousEdits = new Map([...voucherEdits].map(([bill,edit])=>[editKey(bill),edit]))
   data=Journal.prepare(files)
+  voucherEdits.clear()
+  for (const bill of data.bills) {
+    const edit=previousEdits.get(editKey(bill))
+    if (edit) voucherEdits.set(bill,edit)
+  }
   const problems=[...warnings,...data.issues.map(x=>[x.ref,x.invoice,x.problem].filter(Boolean).join(' — '))]
   el('messages').replaceChildren()
   for (const p of problems) el('messages').append(node('li',p))
@@ -113,10 +122,21 @@ function show(i) {
   el('next').disabled=index>=vouchers.length-1
   el('voucher').disabled=!v
   el('voucher').selectedIndex=v ? index : -1
+  el('voucherEditor').hidden=!v
   paper.replaceChildren()
-  if (!v) return
+  if (!v) {
+    el('voucherNumber').value=el('voucherType').value=el('original').textContent=''
+    return
+  }
+  const edit=voucherEdits.get(v.bill)
+  const number=edit?.number ?? v.bill.invoice
+  const type=edit?.type ?? settings.type
+  if (el('voucherNumber').value!==number) el('voucherNumber').value=number
+  if (el('voucherType').value!==type) el('voucherType').value=type
+  el('original').textContent='2B invoice '+v.bill.invoice
+  el('resetVoucher').hidden=!edit
   const head=node('header'), title=node('strong',v.type || 'Voucher')
-  title.append(node('small','No. '+v.bill.invoice))
+  title.append(node('small','No. '+(v.number || '—')))
   head.append(title,node('span',Splitter.dateLabel(v.bill.date)))
   const table=node('table'), h=table.createTHead().insertRow()
   for (const name of ['Particulars','Debit','Credit']) h.append(node('th',name,name==='Particulars'?'':'amount'))
@@ -134,7 +154,7 @@ function show(i) {
 }
 
 function refresh(listChanged=false) {
-  result=Journal.make(data.bills,settings,mappings)
+  result=Journal.make(data.bills,settings,mappings,voucherEdits)
   if (listChanged) {
     const options=document.createDocumentFragment()
     result.vouchers.forEach(({bill:r},n)=>options.append(new Option(r.invoice+' · '+Splitter.dateLabel(r.date),String(n))))
@@ -191,6 +211,23 @@ el('clear').onclick=()=>{
   el('failed').textContent=''
   el('failed').hidden=true
   renderFiles()
+}
+function editVoucher(field,value) {
+  const bill=result.vouchers[index]?.bill
+  if (!bill) return
+  const edit=voucherEdits.get(bill) || {}
+  const initial=field==='number' ? bill.invoice : settings.type
+  if (value===initial) delete edit[field]
+  else edit[field]=value
+  if (Object.keys(edit).length) voucherEdits.set(bill,edit)
+  else voucherEdits.delete(bill)
+  refresh()
+}
+el('voucherNumber').oninput=e=>editVoucher('number',e.target.value)
+el('voucherType').oninput=e=>editVoucher('type',e.target.value)
+el('resetVoucher').onclick=()=>{
+  voucherEdits.delete(result.vouchers[index]?.bill)
+  refresh()
 }
 el('voucher').onchange=e=>show(Number(e.target.value))
 el('prev').onclick=()=>show(index-1)

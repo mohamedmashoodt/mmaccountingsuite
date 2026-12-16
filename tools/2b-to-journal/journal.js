@@ -57,12 +57,20 @@ const Journal = (() => {
     return {bills:bills.filter(r=>!r.conflict),groups:[...groups.values()],issues}
   }
 
-  function make(bills,settings,mapping) {
+  function make(bills,settings,mapping,edits=new Map()) {
     const vouchers = [], errors = new Set(), warnings = new Set()
-    if (!clean(settings.type)) errors.add('Enter the voucher type.')
+    const numbers = new Map()
     for (const r of bills) {
       const m = mapping.get(r.gstin)
       if (!m?.include) continue
+      const edit = edits.get(r) || {}
+      const number = clean(edit.number ?? r.invoice)
+      const type = clean(edit.type ?? settings.type)
+      if (!type) errors.add(edit.type == null ? 'Enter the default voucher type.' : 'Enter a voucher type for invoice '+r.invoice+'.')
+      const key = normal(number)
+      if (!key) errors.add('Enter a voucher number for invoice '+r.invoice+'.')
+      else if (numbers.has(key)) errors.add('Voucher No '+number+' is used by invoices '+numbers.get(key)+' and '+r.invoice+'. Choose a different number.')
+      else numbers.set(key,r.invoice)
       const lines = []
       for (const k of fields) {
         if (!r[k]) continue
@@ -78,7 +86,7 @@ const Journal = (() => {
       if (credit && lines.some(x=>normal(x.ledger)===normal(credit))) errors.add('Use different ledgers for debit and credit.')
       if (sum(lines.map(x=>x.dr)) !== r.value) throw Error('Unbalanced voucher '+r.invoice)
       lines.push({ledger:credit,dr:0,cr:r.value})
-      vouchers.push({bill:r,lines,type:clean(settings.type),narration:clean(settings.narration)})
+      vouchers.push({bill:r,lines,number,type,narration:clean(settings.narration)})
     }
     if (!vouchers.length) errors.add('Select at least one supplier with valid invoices.')
     const debit=sum(vouchers.map(v=>sum(v.lines.map(l=>l.dr))))
@@ -89,8 +97,8 @@ const Journal = (() => {
 
   function rows(result) {
     if (result.errors.length) throw Error(result.errors.join(' '))
-    const data = result.vouchers.flatMap(({bill,lines,type,narration})=>
-      lines.map(l=>[String(bill.invoice),excelDate(bill.date),l.ledger,
+    const data = result.vouchers.flatMap(({bill,lines,number,type,narration})=>
+      lines.map(l=>[number,excelDate(bill.date),l.ledger,
         l.dr ? l.dr/100 : null,l.cr ? l.cr/100 : null,narration,type]))
     if (data.length>1048575) throw Error('Too many rows for one sheet. Export fewer files together.')
     return data

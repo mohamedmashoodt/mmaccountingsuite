@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="style.css">
   <script defer src="../2bfy-splitter/xlsx.full.min.js"></script>
   <script defer src="../2bfy-splitter/parser.js"></script>
-  <script defer src="journal.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="journal.js?v=2"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body>
   <header class="site-header">
@@ -46,14 +46,19 @@
     <div id="workspace" hidden>
       <div class="work-grid">
         <section class="setup-card" id="settings">
-          <h2>Ledger mapping</h2>
+          <h2>Voucher settings</h2>
+          <div class="fields">
+            <label>Default voucher type<input id="type" type="text" list="types" autocomplete="off"></label>
+            <label>Narration<input id="narration" type="text"></label>
+          </div>
+          <datalist id="types"><option value="Journal GST"></option><option value="Journal"></option></datalist>
+          <p class="hint">Enter your Tally voucher type here for all invoices. Individual changes in the preview take priority.</p>
+          <h2 class="results">Ledger mapping</h2>
           <p class="hint">Select the GSTINs to export. Use the exact ledger names in your Tally company.</p>
           <div id="suppliers"></div>
           <details id="options" open>
-            <summary>Voucher and tax ledgers</summary>
+            <summary>Tax ledgers</summary>
             <div class="fields">
-              <label>Voucher type<input id="type" type="text"></label>
-              <label>Narration<input id="narration" type="text"></label>
               <label>CGST debit<input id="cgst" type="text"></label>
               <label>SGST debit<input id="sgst" type="text"></label>
               <label>IGST debit<input id="igst" type="text"></label>
@@ -68,6 +73,16 @@
             <select id="voucher" aria-label="Select invoice"></select>
             <button id="next" aria-label="Next voucher">&#8594;</button>
           </div>
+          <div id="voucherEditor">
+            <div class="fields">
+              <label>Voucher No<input id="voucherNumber" type="text" autocomplete="off" placeholder="Enter voucher number"></label>
+              <label>Voucher type for this bill<input id="voucherType" type="text" list="types" autocomplete="off"></label>
+            </div>
+            <div class="file-head">
+              <small id="original"></small>
+              <button id="resetVoucher" type="button" hidden>Reset this voucher</button>
+            </div>
+          </div>
           <div id="paper"></div>
           <div class="totals">
             <span>Vouchers<strong id="count"></strong></span><span>Total debit<strong id="debit"></strong></span><span>Total credit<strong id="credit"></strong></span>
@@ -81,7 +96,7 @@
     </div>
     <details class="table-card guide">
       <summary>How the entries are mapped</summary>
-      <p>Each invoice creates one voucher. Every line repeats the invoice number, invoice date, narration and voucher type. The template has no separate Reference No column.</p>
+      <p>Each invoice creates one voucher. Voucher No starts with the original invoice number. Select an invoice in the preview to change its number or type. Every exported line uses the edited values. The template has no separate Reference No column.</p>
       <p>Taxable value and non-zero taxes go to the debit ledgers. The invoice value goes to the credit ledger. A difference of even one paisa holds the invoice for review.</p>
       <p>Use regular B2B invoices with the same tax ledger settings. Run separate batches for different rates. Check any notes, amendments, reverse charges and ineligible ITC separately.</p>
       <p>The Excel file contains one sheet named Vouchers. No entries are posted directly to Tally.</p>

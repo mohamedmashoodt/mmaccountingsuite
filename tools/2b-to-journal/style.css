@@ -19,6 +19,9 @@ input[type=text]:focus { border-color: var(--green) }
 #options { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line) }
 .tag { color: var(--green); background: var(--mint); border-radius: 999px; padding: 4px 11px; font-size: 13px; font-weight: 650 }
 .browse { margin: 16px 0; display: flex; gap: 8px }
+#voucherEditor { margin-bottom: 14px }
+#voucherEditor .file-head { margin-top: 5px; gap: 4px; overflow-wrap: anywhere }
+#resetVoucher { font-size: 12px; padding: 4px 0 }
 .browse select { flex: 1; min-width: 0; text-overflow: ellipsis }
 .browse button { width: 40px; border: 1px solid var(--line); font-size: 18px; padding: 0 }
 #paper { border: 1px solid #cbded5; border-radius: 12px; overflow: hidden; overflow-wrap: anywhere }
