@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business tools | MM Accounting Suite</title>
+<link rel="stylesheet" href="../2bfy-splitter/style.css">
+<link rel="stylesheet" href="business.css">
+<script defer src="../2bfy-splitter/xlsx.full.min.js"></script>
+<script defer src="core.js"></script>
+<script defer src="app.js"></script>
+<script defer src="invoice.js"></script>
+<script defer src="tally.js"></script>
+</head>
+<body>
+<header class="site-header"><div class="site-bar"><a class="brand" href="../../index.html"><span class="brand-mark">MM</span>MM Accounting Suite</a><a href="../../index.html">All tools</a></div></header>
+<main>
+<nav id="tabs" aria-label="Business tools">
+<a href="#tally">Excel to Tally XML</a><a href="#invoice">Invoice generator</a><a href="#gst">GST calculator</a><a href="#codes">HSN &amp; SAC</a><a href="#gstin">GSTIN checker</a>
+</nav>
+<div class="intro"><div class="intro-copy"><p class="eyebrow" id="category"></p><h1 id="title"></h1><p id="lede"></p></div><div class="intro-note"><span class="local-dot"></span>Files processed on this device</div></div>
+
+<section id="gst" hidden>
+<div class="duo">
+<div class="setup-card">
+<h2>Calculate GST</h2>
+<div id="calcForm" class="fields">
+<label>Amount (₹)<input id="amount" inputmode="decimal" placeholder="0.00"></label>
+<label>GST rate (%)<input id="rate" inputmode="decimal" value="18"></label>
+<label>Price basis<select id="basis"><option value="add">Add GST to base</option><option value="included">Extract GST from total</option></select></label>
+<label>Tax split<select id="calcSplit"><option value="local">CGST + SGST / UTGST</option><option value="inter">IGST</option></select></label>
+<label>Quantity<input id="quantity" inputmode="decimal" value="1"></label>
+<label>Discount (%)<input id="discount" inputmode="decimal" value="0"></label>
+</div>
+<div id="rates" class="actions" aria-label="Rate shortcuts"></div>
+<p class="hint">Choose the applicable rate. Any odd paisa goes to SGST or UTGST so the total stays exact.</p>
+</div>
+<div class="setup-card"><h2>Tax breakdown</h2><div id="breakdown" aria-live="polite"></div>
+<div class="actions"><button class="run-btn" id="keep" disabled>Add to worksheet</button><button class="export-btn" id="sendItem" disabled>Add to invoice</button></div></div>
+</div>
+<div class="setup-card">
+<div class="file-head"><h2>Calculation worksheet</h2><button class="export-btn" id="calcExport" disabled>Download Excel</button></div>
+<div id="sheetRows"></div>
+</div></section>
+
+<section id="gstin" hidden><div class="setup-card">
+<div class="duo">
+<div><label>GSTINs to check<textarea id="ids" rows="5" spellcheck="false" placeholder="Paste one GSTIN or a list separated by commas or new lines"></textarea></label>
+<div class="actions"><button class="run-btn" id="checkIds">Check GSTINs</button><button id="clearIds">Clear</button></div></div>
+<div><h2>Look up supplier names</h2>
+<p class="hint">Load a supplier list or 2B file with GSTIN and name columns to match names locally. With an empty list, the file also supplies the GSTINs.</p>
+<label class="file">Load Excel or CSV<input id="namesFile" type="file" accept=".xlsx,.xls,.csv"></label>
+<p class="hint" id="loadNames" role="status"></p></div></div>
+<p class="notice">Checks standard PAN-based GSTINs only. A matching check digit cannot confirm registration status. Use the <a href="https://services.gst.gov.in/services/searchtp" target="_blank" rel="noopener noreferrer">GST Portal taxpayer search ↗</a> for current legal names and status.</p>
+</div>
+<div class="setup-card"><div class="file-head"><h2 id="idCount">Results</h2><button class="export-btn" disabled id="idExport">Download Excel</button></div><div id="idRows"></div></div></section>
+
+<section id="codes" hidden>
+<div class="setup-card"><div class="bar"><label>Code or keywords<input type="search" id="query" placeholder="Try 7113, jewellery or bookkeeping"></label>
+<label>Category<select id="class"><option value="">All codes</option><option>HSN</option><option>SAC</option></select></label>
+<label>Digits<select id="length"><option value="">Any length</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
+<button class="export-btn" id="codeExport" disabled>Export matches</button></div>
+<p id="directoryInfo" class="hint"></p>
+<details><summary>Directory source and updates</summary>
+<p class="hint">Based on the <a href="https://tutorial.gst.gov.in/downloads/HSN_SAC.xlsx" target="_blank" rel="noopener noreferrer">GST Portal Excel directory</a>. Spaces in codes are removed and missing leading zeros restored. Multiple descriptions may appear for a code. Check your classification on the <a href="https://services.gst.gov.in/services/searchhsnsac" target="_blank" rel="noopener noreferrer">GST Portal ↗</a>. This directory does not set tax rates.</p>
+<label class="file">Use updated directory for this session<input type="file" id="catalog" accept=".xlsx,.xls"></label><button id="restoreCodes">Restore bundled list</button><p id="catalogMsg" role="status"></p></details>
+</div>
+<div class="setup-card"><div class="file-head"><h2 id="codeCount">Search results</h2><span id="pages"></span></div><div id="codeRows"></div>
+<div class="actions"><button id="back" class="export-btn">Previous</button><button id="forward" class="export-btn">Next</button></div></div>
+</section>
+
+<section id="invoice" hidden>
+<div class="setup-card" id="invoiceForm">
+<div class="file-head"><h2>Invoice details</h2><div class="actions"><button id="saveDraft">Save draft</button><label class="file">Open draft<input type="file" id="draft" accept=".json"></label></div></div>
+<div class="fields four">
+<label>Invoice number<input id="invNo" maxlength="16" placeholder="INV/001"></label>
+<label>Invoice date<input type="date" id="invDate"></label>
+<label>Place of supply (state and code)<input id="pos" list="states" placeholder="32 Kerala"></label>
+<label>Tax split<select id="invSplit"><option value="local">CGST + SGST</option><option value="ut">CGST + UTGST</option><option value="inter">IGST</option></select></label>
+</div>
+<datalist id="states"></datalist>
+<div class="duo"><div><h3>From</h3>
+<div class="fields"><label>Supplier name<input id="fromName"></label><label>GSTIN<input id="fromId" maxlength="15"></label></div>
+<label>Address with state and PIN<textarea id="fromAddress" rows="2"></textarea></label></div>
+<div><h3>Bill to</h3><div class="fields"><label>Customer name<input id="toName"></label><label>GSTIN if registered<input id="toId" maxlength="15"></label></div>
+<label>Address with state and PIN<textarea id="toAddress" rows="2"></textarea></label></div></div>
+<div class="fields"><label>Delivery address if different<input id="shipping"></label><label>Payment details or notes<input id="terms"></label></div>
+<div class="file-head"><h3>Goods and services</h3><div><a href="#codes">Find HSN / SAC</a> <button id="addLine" class="export-btn">+ Add item</button></div></div>
+<div id="items"></div>
+<div class="file-head"><span class="hint">For regular domestic forward-charge supplies in INR. Confirm the tax split, codes and rates. Generate any required IRN or e-way bill separately.</span></div>
+<p role="status" id="draftMsg"></p>
+</div>
+<div class="setup-card"><div class="file-head"><h2>Print preview</h2><div class="actions"><button id="invoiceExcel" class="export-btn">Excel</button><button id="print" class="run-btn">Print / Save PDF</button></div></div>
+<div id="invalidInvoice" role="status"></div><div id="invoicePreview"></div></div>
+</section>
+
+<section id="tally" hidden>
+<div class="setup-card">
+<div class="file-head"><h2>Source workbook</h2><a href="../2b-to-journal/index.html">Prepare 2B journals ↗</a></div>
+<div class="fields">
+<label>Input format<select id="format"><option value="split">Double entry · One ledger per row</option><option value="pair">Debit and credit ledgers · One voucher per row</option><option value="bank">Bank statement · One movement per row</option></select></label>
+<label>Company name in Tally (optional)<input id="company" placeholder="Use current company"></label>
+</div>
+<div class="fields"><label id="bankWrap" hidden>Bank ledger in Tally<input id="bankLedger"></label><label>Default voucher type for blank cells<input id="defaultType" value="Journal" list="vtypes"></label></div>
+<datalist id="vtypes"><option>Journal</option><option>Journal GST</option><option>Payment</option><option>Receipt</option><option>Sales</option><option>Purchase</option><option>Contra</option></datalist>
+<p class="hint" id="formatHint"></p>
+<div class="actions"><label class="file primary">Choose Excel or CSV<input id="source" type="file" accept=".xlsx,.xls,.csv"></label><button class="export-btn" id="blank">Download template</button><button id="sample">Try sample data</button><button id="clearXml" hidden>Clear</button></div>
+<p role="status" class="hint" id="sourceMsg"></p>
+<div id="mapArea" hidden><label>Worksheet<select id="worksheet"></select></label><h3>Match the columns</h3><div id="columnMap" class="fields four"></div>
+<details id="renameBox"><summary>Rename ledgers for Tally</summary><div id="renames" class="fields"></div></details></div></div>
+<div class="setup-card"><div class="file-head"><h2>Voucher review</h2><div class="actions"><button class="export-btn" id="auditExport" disabled>Review Excel</button><button class="run-btn" id="xml" disabled>Download XML</button></div></div>
+<div id="xmlStats"></div><div id="xmlProblems" role="alert"></div><div id="entries"></div>
+<p class="notice">Accounting vouchers only. Create the ledgers and voucher types in Tally first. Check numbering and references in a backup company before import. Stock items, bill allocations, GST return fields and automatic posting are outside this export.</p></div></section>
+<noscript>Enable JavaScript to use these tools.</noscript>
+</main>
+</body></html>
