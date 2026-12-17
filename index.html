@@ -1,40 +1,111 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MM Accounting Suite</title>
-  <link rel="stylesheet" href="tools/2bfy-splitter/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free tools for GSTR-2B review, GST calculations, invoice creation and Excel to Tally conversion.">
+<title>MM Accounting Suite</title>
+<link rel="stylesheet" href="tools/2bfy-splitter/style.css">
+<style>
+  .site-bar small { margin:0; font-size:14px }
+  .intro { align-items:center;min-height:175px }
+  .intro label { flex: 0 1 320px; max-width:100% }
+  .intro input { width:100%;padding:15px 17px;border:0;border-radius:12px;background:white;color:var(--ink) }
+  .filters { display:flex;align-items:center;gap:4px;margin:22px 0 0;flex-wrap:wrap }
+  .filters button { color:var(--muted);padding:8px 15px;border-radius:22px }
+  .filters [aria-pressed=true] { background:var(--dark);color:white }
+  #count { margin-left:auto;color:var(--muted);font-size:14px }
+  .tool-grid { align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));margin-top:16px }
+  .tool-card { padding:22px;gap:9px;min-width:0 }
+  .tool-card h2 { font-size:21px;margin-top:7px }
+  .tool-card p { font-size:14px;line-height:1.55 }
+  .tool-card div { display:flex;align-items:center;gap:10px;color:var(--green);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em }
+  .tool-card div span { margin-left:auto;font-size:21px }
+  svg { width:40px;height:40px; padding:9px;color:#146a52;background:#e8f6ed;border-radius:12px }
+  [data-category=Tally] svg { background:#eaf2ff;color:#285b96 }
+  [data-category=Billing] svg { background:#fff1de;color:#965513 }
+  @media(max-width:600px){.site-bar small{display:none}.filters button{padding:7px 10px}.intro label{flex:1 1 100%}}
+</style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="site-bar"><div class="brand"><span class="brand-mark">MM</span> MM Accounting Suite</div></div>
-  </header>
-  <main>
-    <section class="intro">
-      <div class="intro-copy">
-        <p class="eyebrow">MM Accounting Suite</p>
-        <h1>Accounting tools</h1>
-        <p>Review GST invoices, prepare Tally journals or clean up XML files.</p>
-      </div>
-    </section>
-    <nav class="tool-grid" aria-label="Accounting tools">
-      <a class="tool-card" href="tools/2bfy-splitter/index.html">
-        <h2>2B FY Splitter</h2>
-        <p>Review monthly GSTR-2B statements, flag bills from other financial years and export an Excel report.</p>
-        <span class="tool-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="tool-card" href="tools/2b-to-journal/index.html">
-        <h2>2B to Tally Journal</h2>
-        <p>Map bank charge invoices to your Tally ledgers and download the Other Transactions double-entry Excel file.</p>
-        <span class="tool-arrow" aria-hidden="true">&#8594;</span>
-      </a>
-      <a class="tool-card" href="https://mohamedmashoodt.github.io/tally-xml-cleaner/">
-        <h2>Tally XML Cleaner</h2>
-        <p>Clean up your Tally XML files.</p>
-        <span class="tool-arrow" aria-hidden="true">↗</span>
-      </a>
-    </nav>
-  </main>
-</body>
-</html>
+<header class="site-header"><div class="site-bar"><div class="brand"><span class="brand-mark">MM</span> MM Accounting Suite</div><small>GST, billing and Tally utilities</small></div></header>
+<main>
+  <section class="intro">
+    <div class="intro-copy">
+      <p class="eyebrow">MM Accounting Suite</p>
+      <h1>Accounting tools</h1>
+      <p>Review invoices, calculate GST and prepare vouchers for Tally.</p>
+    </div>
+    <label><input type="search" id="search" placeholder="Search tools" aria-label="Search accounting tools"></label>
+  </section>
+  <div class="filters" role="group" aria-label="Filter tools">
+    <button aria-pressed="true">All</button><button aria-pressed="false">GST</button><button aria-pressed="false">Tally</button><button aria-pressed="false">Billing</button>
+    <span id="count" role="status">8 tools</span>
+  </div>
+  <nav class="tool-grid" aria-label="Accounting tools">
+    <a class="tool-card" data-category="Tally" href="tools/business/index.html#tally">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 5 2 12l7 7m6-14 7 7-7 7m-2-16-2 18"/></svg>Tally<span aria-hidden="true">→</span></div>
+      <h2>Excel to Tally XML</h2>
+      <p>Check voucher totals, map ledger names and convert Excel or CSV entries into accounting XML.</p>
+    </a>
+    <a class="tool-card" data-category="Billing" href="tools/business/index.html#invoice">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-4 2-4-2-3 2ZM9 8h6M9 12h6M9 16h3"/></svg>Billing<span aria-hidden="true">→</span></div>
+      <h2>GST Invoice Generator</h2>
+      <p>Add items, apply discounts and save an invoice as a PDF, Excel workbook or editable draft.</p>
+    </a>
+    <a class="tool-card" data-category="GST" href="tools/business/index.html#gst">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3h16v18H4ZM8 7h8M8 12h1m3 0h1m3 0h.1M8 16h1m3 0h1m3 0h.1"/></svg>GST<span aria-hidden="true">→</span></div>
+      <h2>GST Calculator</h2>
+      <p>Add or extract GST, compare multiple amounts and move a calculation into an invoice.</p>
+    </a>
+    <a class="tool-card" data-category="GST" href="tools/business/index.html#codes">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6M7 10h6"/></svg>GST<span aria-hidden="true">→</span></div>
+      <h2>HSN &amp; SAC Finder</h2>
+      <p>Search goods and services offline, export matches or add a code to an invoice.</p>
+    </a>
+    <a class="tool-card" data-category="GST" href="tools/business/index.html#gstin">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6ZM8 12l3 3 5-6"/></svg>GST<span aria-hidden="true">→</span></div>
+      <h2>GSTIN Checker</h2>
+      <p>Check multiple GSTINs, find duplicates and match names using a supplier list or GSTR-2B.</p>
+    </a>
+    <a class="tool-card" data-category="GST" href="tools/2bfy-splitter/index.html">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18v15H3ZM7 3v6m10-6v6M3 11h18m-13 4h2m4 0h2"/></svg>GST<span aria-hidden="true">→</span></div>
+      <h2>2B FY Splitter</h2>
+      <p>Find bills from other financial years across multiple GSTR-2B files and export the review.</p>
+    </a>
+    <a class="tool-card" data-category="Tally" href="tools/2b-to-journal/index.html">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3h16v18H4ZM8 3v18m4-13h4m-4 4h4m-4 4h3"/></svg>Tally<span aria-hidden="true">→</span></div>
+      <h2>2B to Tally Journal</h2>
+      <p>Convert bank charge invoices into the Other Transactions double-entry Excel template.</p>
+    </a>
+    <a class="tool-card" data-category="Tally" href="https://mohamedmashoodt.github.io/tally-xml-cleaner/">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 5 2 12l7 7m6-14 7 7-7 7M12 8v8m-4-4h8"/></svg>Tally<span aria-hidden="true">↗</span></div>
+      <h2>Tally XML Cleaner</h2>
+      <p>Clean Tally XML files in the dedicated utility.</p>
+    </a>
+  </nav>
+  <p hidden id="empty" class="empty">No matches. Try another keyword or choose All.</p>
+</main>
+<script>
+const search=document.getElementById('search')
+const filters=document.querySelectorAll('.filters button')
+let active='All'
+function applyFilters(){
+  const words=search.value.toLowerCase().trim().split(/\s+/)
+  let count=0
+  for(const card of document.querySelectorAll('.tool-card')){
+    card.hidden=(active!=='All'&&card.dataset.category!==active)||!words.every(w=>card.textContent.toLowerCase().includes(w))
+    if(!card.hidden)count++
+  }
+  document.getElementById('count').textContent=count+(count===1?' tool':' tools')
+  document.getElementById('empty').hidden=count!==0
+}
+for(const btn of filters)btn.onclick=()=>{
+  active=btn.textContent
+  for(const f of filters)f.setAttribute('aria-pressed',String(f===btn))
+  applyFilters()
+}
+search.oninput=applyFilters
+applyFilters()
+</script>
+</body></html>
